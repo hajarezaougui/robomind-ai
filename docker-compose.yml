@@ -1,0 +1,14 @@
+services:
+  robomind:
+    build: .
+    env_file: .env          # copy .env.example to .env first; never commit .env
+    ports: ["8000:8000"]    # open http://localhost:8000
+    volumes: ["robomind-data:/data"]   # documents, search index, conversations, downloaded models
+    restart: unless-stopped
+  # Optional local LLM instead of cloud providers:  docker compose --profile local-llm up
+  # then in .env: LLM_PROVIDER=openai  LLM_BASE_URL=http://ollama:11434/v1  LLM_MODEL=llama3.1
+  ollama:
+    image: ollama/ollama
+    profiles: ["local-llm"]
+    volumes: ["ollama:/root/.ollama"]
+volumes: { robomind-data: {}, ollama: {} }

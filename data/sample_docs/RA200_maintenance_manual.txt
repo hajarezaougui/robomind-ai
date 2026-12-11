@@ -1,0 +1,22 @@
+RoboArm RA-200 Maintenance Manual
+
+1. Safety
+Always switch off the controller and lock out the 48 V DC supply before opening any cover. Wait 5 minutes for the capacitors to discharge. Never enter the work envelope while the arm is in automatic mode. The emergency stop circuit must be tested at every start-up.
+
+2. Technical Specifications
+The RA-200 is a six-axis industrial robot arm. Payload is 8 kg at the tool flange. Maximum reach is 910 mm. Repeatability is plus or minus 0.03 mm. The supply voltage is 48 V DC and the protection rating is IP54. The arm weighs 27 kg.
+
+3. Maintenance Schedule
+Grease the reduction gears of axes 1 to 3 every 2000 operating hours using Moly-Grease G2, 12 g per axis. Check the timing belt tension of axes 4 to 6 every 500 hours; the correct tension is 45 N. Replace the encoder backup battery every 18 months, even if no warning has appeared.
+
+4. Torque Specifications
+Base mounting bolts M6 must be tightened to 10 N·m. Base mounting bolts M8 must be tightened to 24 N·m. The tool flange screws M5 are tightened to 5.5 N·m. Always use a calibrated torque wrench and tighten in a cross pattern.
+
+5. Error Codes
+E101 - Motor overcurrent on an axis. Switch off, inspect the motor cable for shorts or damaged insulation, and measure winding resistance before restarting.
+E204 - Encoder battery low. Replace the battery within 7 days and do not power down the controller until it is replaced, otherwise the axis position is lost and calibration must be repeated.
+E310 - Emergency stop circuit open. Check that both emergency stop channels are closed and that the safety fence door switch is engaged.
+E402 - Joint position deviation. This usually indicates a loose timing belt or excessive backlash. Check belt tension (45 N) and inspect the reduction gear for wear.
+
+6. Calibration Procedure
+First move the arm to the zero pose using the teach pendant in manual mode at reduced speed. Second, align the zero marks on every joint. Third, open the Calibration menu and select Set Zero Position. Fourth, save the parameters and restart the controller. Finally, verify the position by moving to the test point TP1 and measuring the deviation, which must stay below 0.1 mm.

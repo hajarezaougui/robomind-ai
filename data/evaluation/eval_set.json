@@ -1,0 +1,260 @@
+{
+ "collection": "eval_demo",
+ "note": "Gold labels: a chunk is relevant if it comes from `doc` and contains at least one `gold_phrases` entry (accent/case-insensitive). `expected_keywords` are facts the answer must contain.",
+ "questions": [
+  {
+   "id": "en-01",
+   "lang": "en",
+   "question": "What is the payload and maximum reach of the RA-200?",
+   "doc": "RA200_maintenance_manual.txt",
+   "gold_phrases": [
+    "payload is 8 kg",
+    "maximum reach is 910 mm"
+   ],
+   "expected_keywords": [
+    "8 kg",
+    "910 mm"
+   ]
+  },
+  {
+   "id": "en-02",
+   "lang": "en",
+   "question": "What torque should be used for M8 base mounting bolts?",
+   "doc": "RA200_maintenance_manual.txt",
+   "gold_phrases": [
+    "m8 must be tightened to 24"
+   ],
+   "expected_keywords": [
+    "24"
+   ]
+  },
+  {
+   "id": "en-03",
+   "lang": "en",
+   "question": "How often must the reduction gears be greased and with which grease?",
+   "doc": "RA200_maintenance_manual.txt",
+   "gold_phrases": [
+    "every 2000 operating hours"
+   ],
+   "expected_keywords": [
+    "2000",
+    "moly-grease g2"
+   ]
+  },
+  {
+   "id": "en-04",
+   "lang": "en",
+   "question": "What does error E204 mean and what should I do?",
+   "doc": "RA200_maintenance_manual.txt",
+   "gold_phrases": [
+    "e204 - encoder battery low"
+   ],
+   "expected_keywords": [
+    "battery",
+    "7 days"
+   ]
+  },
+  {
+   "id": "en-05",
+   "lang": "en",
+   "question": "What causes error E402?",
+   "doc": "RA200_maintenance_manual.txt",
+   "gold_phrases": [
+    "e402 - joint position deviation"
+   ],
+   "expected_keywords": [
+    "timing belt",
+    "backlash"
+   ]
+  },
+  {
+   "id": "en-06",
+   "lang": "en",
+   "question": "What is the procedure to calibrate the zero position of the RA-200?",
+   "doc": "RA200_maintenance_manual.txt",
+   "gold_phrases": [
+    "move the arm to the zero pose"
+   ],
+   "expected_keywords": [
+    "zero pose",
+    "set zero position"
+   ]
+  },
+  {
+   "id": "en-07",
+   "lang": "en",
+   "question": "At what battery level does the NavBot return to its dock?",
+   "doc": "NavBot_N5_troubleshooting.docx",
+   "gold_phrases": [
+    "falls to 20 percent"
+   ],
+   "expected_keywords": [
+    "20"
+   ]
+  },
+  {
+   "id": "en-08",
+   "lang": "en",
+   "question": "Why does the NavBot lose localization and how do I fix it?",
+   "doc": "NavBot_N5_troubleshooting.docx",
+   "gold_phrases": [
+    "localization is lost when"
+   ],
+   "expected_keywords": [
+    "lidar",
+    "clean"
+   ]
+  },
+  {
+   "id": "en-09",
+   "lang": "en",
+   "question": "What is the stop field of the NavBot at 1.0 m/s?",
+   "doc": "NavBot_N5_troubleshooting.docx",
+   "gold_phrases": [
+    "at 1.0 m/s the stop field extends to 0.8 m"
+   ],
+   "expected_keywords": [
+    "0.8"
+   ]
+  },
+  {
+   "id": "en-10",
+   "lang": "en",
+   "question": "What does the WHEEL_SLIP alarm mean?",
+   "doc": "NavBot_N5_troubleshooting.docx",
+   "gold_phrases": [
+    "wheel_slip"
+   ],
+   "expected_keywords": [
+    "odometry",
+    "15"
+   ]
+  },
+  {
+   "id": "fr-01",
+   "lang": "fr",
+   "question": "Quel est le courant de crête du SM-40 ?",
+   "doc": "SM40_guide_servo_fr.pdf",
+   "gold_phrases": [
+    "crête atteint 30 A pendant 2 secondes"
+   ],
+   "expected_keywords": [
+    "30 a",
+    "2 secondes"
+   ]
+  },
+  {
+   "id": "fr-02",
+   "lang": "fr",
+   "question": "Quelle est la vitesse du bus CAN et quelle résistance de terminaison faut-il ?",
+   "doc": "SM40_guide_servo_fr.pdf",
+   "gold_phrases": [
+    "bus CAN à 1 Mbit/s",
+    "120 ohms"
+   ],
+   "expected_keywords": [
+    "1 mbit/s",
+    "120"
+   ]
+  },
+  {
+   "id": "fr-03",
+   "lang": "fr",
+   "question": "À partir de quelle température le SM-40 coupe-t-il la sortie ?",
+   "doc": "SM40_guide_servo_fr.pdf",
+   "gold_phrases": [
+    "dépasse 85 °C"
+   ],
+   "expected_keywords": [
+    "85"
+   ]
+  },
+  {
+   "id": "fr-04",
+   "lang": "fr",
+   "question": "Que signifie le défaut F02 ?",
+   "doc": "SM40_guide_servo_fr.pdf",
+   "gold_phrases": [
+    "F02 - Sous-tension"
+   ],
+   "expected_keywords": [
+    "sous-tension",
+    "câble"
+   ]
+  },
+  {
+   "id": "fr-05",
+   "lang": "fr",
+   "question": "Comment régler le gain proportionnel de la boucle de courant ?",
+   "doc": "SM40_guide_servo_fr.pdf",
+   "gold_phrases": [
+    "gain proportionnel de la boucle de courant"
+   ],
+   "expected_keywords": [
+    "30 pour cent",
+    "oscillations"
+   ]
+  },
+  {
+   "id": "un-01",
+   "lang": "en",
+   "question": "Who won the football world cup in 2022?",
+   "answerable": false
+  },
+  {
+   "id": "un-02",
+   "lang": "en",
+   "question": "What is the torque for M10 flange bolts on the RA-200?",
+   "answerable": false
+  },
+  {
+   "id": "un-03",
+   "lang": "fr",
+   "question": "Quelle est la capacité de la batterie du SM-40 ?",
+   "answerable": false
+  },
+  {
+   "id": "un-04",
+   "lang": "en",
+   "question": "What is the IP protection rating of the NavBot N5?",
+   "answerable": false
+  },
+  {
+   "id": "fr-jet-01",
+   "lang": "fr",
+   "question": "Quel est le nom du robot ?",
+   "doc": "Dossier_technique_JetArm_demo.pdf",
+   "gold_phrases": [
+    "Hiwonder JetArm"
+   ],
+   "expected_keywords": [
+    "Hiwonder JetArm"
+   ]
+  },
+  {
+   "id": "fr-jet-02",
+   "lang": "fr",
+   "question": "quelle est le modele",
+   "doc": "Dossier_technique_JetArm_demo.pdf",
+   "gold_phrases": [
+    "Modèle"
+   ],
+   "expected_keywords": [
+    "JetArm"
+   ]
+  },
+  {
+   "id": "fr-jet-03",
+   "lang": "fr",
+   "question": "quelle est le nom de robot et ses fonctionnalites",
+   "doc": "Dossier_technique_JetArm_demo.pdf",
+   "gold_phrases": [
+    "Fonctionnalités principales",
+    "Hiwonder JetArm"
+   ],
+   "expected_keywords": [
+    "JetArm"
+   ]
+  }
+ ]
+}

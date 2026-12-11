@@ -1,0 +1,46 @@
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/fraunces";
+/* Instrument Sans draws U+00B7 (the dot in "N·m") almost invisibly; take that one glyph from a system font. */
+@font-face { font-family: "RM Dot"; src: local("Arial"), local("Helvetica Neue"), local("Helvetica"), local("DejaVu Sans"), local("Liberation Sans"), local("Segoe UI"); unicode-range: U+00B7, U+22C5; }
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 245 246 248; --surface: 255 255 255; --surface2: 238 241 245; --ink: 20 32 46; --muted: 98 113 130; --line: 224 229 236;
+  --primary: 20 32 46; --primary-fg: 255 255 255; --accent: 245 179 1; --accent-soft: 255 245 214;
+  --ok: 38 120 74; --warn: 176 112 20; --bad: 184 55 44; --shadow: 20 32 46;
+  color-scheme: light;
+}
+.dark {
+  --bg: 10 16 23; --surface: 16 25 36; --surface2: 24 36 50; --ink: 233 238 244; --muted: 144 158 174; --line: 36 50 66;
+  --primary: 245 179 1; --primary-fg: 20 32 46; --accent: 245 179 1; --accent-soft: 54 44 14;
+  --ok: 86 190 131; --warn: 232 170 70; --bad: 240 120 108; --shadow: 0 0 0;
+  color-scheme: dark;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body { @apply bg-bg font-sans text-ink antialiased; font-feature-settings: "ss01", "cv11"; }
+  h1, h2, h3 { @apply font-display; letter-spacing: -0.015em; }
+  :focus-visible { @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-bg; }
+  ::selection { background: rgb(var(--accent) / .35); }
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--line)) transparent; }
+}
+
+@layer components {
+  .skeleton { @apply relative overflow-hidden rounded-md bg-surface2; }
+  .skeleton::after { content: ""; @apply absolute inset-0 -translate-x-full; background: linear-gradient(90deg, transparent, rgb(var(--surface) / .7), transparent); animation: shimmer 1.4s infinite; }
+  .md-body { @apply text-[15px] leading-relaxed; }
+  .md-body > * + * { @apply mt-3; }
+  .md-body ul { @apply list-disc space-y-1.5 pl-5 marker:text-muted; }
+  .md-body ol { @apply list-decimal space-y-1.5 pl-5 marker:text-muted; }
+  .md-body strong { @apply font-semibold; }
+  .md-body code { @apply rounded bg-surface2 px-1.5 py-0.5 text-[13px]; }
+  .md-body table { @apply w-full border-collapse text-sm; }
+  .md-body th, .md-body td { @apply border border-line px-2 py-1 text-left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

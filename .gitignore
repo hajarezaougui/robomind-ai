@@ -1,0 +1,24 @@
+﻿# secrets, never commit
+.env
+.env.*
+!.env.example
+
+# runtime data
+data/store/
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# node
+web/node_modules/
+web/dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
