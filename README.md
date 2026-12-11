@@ -1,96 +1,210 @@
-# RoboMind
+<div align="center">
 
-An AI knowledge assistant for technical documents. Upload manuals, datasheets and procedures (PDF, Word, text), ask
-questions in **English or French**, and get answers that point to the exact document and page they came from.
+# 🤖 RoboMind AI
 
-React + TypeScript + Tailwind front end · FastAPI back end · LangGraph multi-agent workflow · ChromaDB hybrid retrieval
-(+ reranking) · Groq / Anthropic / any OpenAI-compatible LLM.
+**A multi-agent RAG assistant for technical documents.**
+Upload manuals and datasheets, ask in English or French, get answers with the exact source and page.
 
-| Dashboard | AI Assistant |
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-multi--agent-1C3C3C)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-vector%20store-FF6F00)
+![React](https://img.shields.io/badge/React-TypeScript-61DAFB?logo=react&logoColor=black)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
+
+<img src="docs/img/assistant.png" alt="RoboMind AI assistant with cited answer and source cards" width="860">
+
+</div>
+
+---
+
+## Table of contents
+1. [Features](#features)
+2. [Quick start](#quick-start)
+3. [Configuration](#configuration)
+4. [How it works](#how-it-works)
+5. [Project structure](#project-structure)
+6. [API overview](#api-overview)
+7. [Testing](#testing)
+8. [Deployment](#deployment)
+9. [Project status and limitations](#project-status-and-limitations)
+10. [Contributing and license](#contributing-and-license)
+
+## Features
+
+| | |
 |---|---|
-| Real statistics, recent activity, quick actions | Streaming answers, clickable citations, source cards, live agent steps |
+| 📄 **Documents** | Upload PDF, DOCX or TXT (up to 25 MB). Background indexing with clear Ready / Failed states, search, delete. |
+| 💬 **AI Assistant** | Streaming answers, clickable citations with document and page, conversation history, English and French. Works even with no document uploaded (general answer, clearly labelled). |
+| 🧠 **Multi-agent workflow** | Supervisor → RAG → Analysis → Technical → Verification, built with LangGraph. |
+| 🔎 **Hybrid retrieval** | Dense embeddings + BM25 → rank fusion → reranking. Understands everyday wording ("name", "model", "features", "summary"). |
+| ✅ **Answer checking** | Each statement is checked against its cited passage, numbers are verified, and the assistant says so when the documents do not contain the answer. |
+| 🛡️ **Provider failover** | Up to 6 AI providers tried in order (3 × Gemini → OpenRouter → Mistral → Groq). A failing or rate-limited provider is skipped automatically. |
+| 📊 **Dashboard and Activity** | Real statistics and a plain-language timeline of what the assistant did. |
+| 🎨 **Modern UI** | React + TypeScript + Tailwind, light/dark theme, EN/FR interface, responsive from phone to desktop. No technical internals shown to end users. |
+| 🔐 **Access control** | Optional `ACCESS_CODE` for shared deployments. API keys live in environment variables only. |
+| 🧪 **Evaluation module** | Precision@K, Recall@K, MRR, faithfulness, answer relevance, latency. |
 
-Pages: **Dashboard · My Documents · AI Assistant · Activity · Settings** (light/dark, EN/FR, responsive from phone to desktop).
-Ordinary users never see model names, embeddings, scores or stack traces; every error is a short, human message.
+<details>
+<summary>More screenshots</summary>
 
-## Run it
+| Citation drawer | Activity | Mobile |
+|---|---|---|
+| <img src="docs/img/citation.png" width="380"> | <img src="docs/img/activity.png" width="380"> | <img src="docs/img/mobile.png" width="160"> |
 
-### Docker (recommended)
+</details>
+
+## Quick start
+
+### With Docker (recommended)
 ```bash
-cp .env.example .env        # add at least one AI key (see below) and, on any shared server, ACCESS_CODE
-docker compose up --build   # open http://localhost:8000
+git clone https://github.com/<your-username>/robomind-ai.git
+cd robomind-ai
+cp .env.example .env          # add at least one AI key, and ACCESS_CODE on any shared server
+docker compose up --build     # then open http://localhost:8000
 ```
-Data (documents, index, conversations, downloaded models) lives in the `robomind-data` volume.
+Documents, the search index, conversations and downloaded models are stored in the `robomind-data` volume.
 
 ### Local development
 ```bash
-# backend (Python 3.11+)
-python -m venv .venv && source .venv/bin/activate
+# Backend (Python 3.11+)
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 cp .env.example .env
 uvicorn app.api.main:app --reload --port 8000
 
-# frontend (Node 20+), in another terminal
-cd web && npm ci && npm run dev        # http://localhost:5173 (proxies /api to :8000)
+# Frontend (Node 20+), in a second terminal
+cd web && npm ci && npm run dev                         # http://localhost:5173 (proxies /api to :8000)
 ```
-Production without Docker: `cd web && npm ci && npm run build`, then run `uvicorn app.api.main:app --host 0.0.0.0 --port 8000`;
-FastAPI serves the built app from `web/dist` on the same port.
+Production without Docker: `cd web && npm ci && npm run build`, then
+`uvicorn app.api.main:app --host 0.0.0.0 --port 8000`. FastAPI serves the built UI from `web/dist`.
 
-### Configuration (`.env`, see `.env.example`)
-| Variable | Purpose |
-|---|---|
-| `GEMINI_API_KEY`, `_2`, `_3` + `GEMINI_MODEL`, `_2`, `_3` | three Gemini keys/models used as backups for each other |
-| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` / `MISTRAL_API_KEY`, `MISTRAL_MODEL` / `GROQ_API_KEY`, `GROQ_MODEL` | further fallbacks |
-| `LLM_CHAIN` | order tried (default `gemini,gemini_2,gemini_3,openrouter,mistral,groq`). A provider that is rate-limited or failing is skipped for 60 s and the next one answers; providers without a key are ignored |
-| `LLM_PROVIDER` / `LLM_API_KEY` / `LLM_MODEL` / `LLM_BASE_URL` | optional single custom provider tried first (`anthropic`, OpenAI-compatible, Ollama…) |
-| `ACCESS_CODE` | If set, the app asks for this code. **Set it on any internet-facing deployment** (there are no per-user accounts) |
-| `DATA_DIR`, `MAX_UPLOAD_MB` | storage location, per-file size limit |
-| `EMBEDDING_*`, `RERANKER_*` | retrieval models; `auto` uses Sentence Transformers + a multilingual cross-encoder when installed, else an offline fallback |
+> No AI key? The app still runs in **basic mode**: answers quote the best-matching passages directly, and the UI says so.
 
-The assistant can be used **without any document** (it answers from general knowledge and says so) and with no AI key at all it works in **basic mode**: answers quote the best-matching passages directly (the UI says so, in plain words).
+## Configuration
+
+All settings are environment variables (see [`.env.example`](.env.example)). **Never commit your `.env`.**
+
+| Variable | Purpose | Default |
+|---|---|---|
+| `GEMINI_API_KEY`, `GEMINI_API_KEY_2`, `GEMINI_API_KEY_3` | Three Gemini keys that back each other up | – |
+| `GEMINI_MODEL`, `_2`, `_3` | Model used with each Gemini key | `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-2.0-flash` |
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | OpenRouter fallback | `meta-llama/llama-3.3-70b-instruct:free` |
+| `MISTRAL_API_KEY`, `MISTRAL_MODEL` | Mistral fallback | `mistral-small-latest` |
+| `GROQ_API_KEY`, `GROQ_MODEL` | Groq fallback | `llama-3.3-70b-versatile` |
+| `LLM_CHAIN` | Order in which providers are tried; providers without a key are ignored, a failing one is skipped for 60 s | `gemini,gemini_2,gemini_3,openrouter,mistral,groq` |
+| `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Optional single custom provider tried first (Anthropic, OpenAI-compatible, Ollama…) | – |
+| `ACCESS_CODE` | Users must enter this code. **Set it on any public deployment** (there are no per-user accounts) | empty |
+| `DATA_DIR`, `MAX_UPLOAD_MB` | Storage location and upload size limit | `data/store`, `25` |
+| `EMBEDDING_BACKEND`, `EMBEDDING_MODEL` | `auto` / `sentence-transformers` / `hashing` (offline fallback) | `auto` |
+| `RERANKER_BACKEND`, `RERANKER_MODEL` | `auto` / `cross-encoder` / `lexical` | `auto` |
+| `CHUNK_SIZE`, `CHUNK_OVERLAP`, `TOP_K`, `MIN_RELEVANCE` | Retrieval tuning | `900`, `150`, `5`, `0.30` |
 
 ## How it works
-Upload → text extraction → structure-aware chunking → embeddings → ChromaDB. A question goes through a LangGraph workflow:
-**Supervisor** (language, follow-ups, routing) → **RAG** (dense + BM25 → rank fusion → rerank; abstains if evidence is weak) →
-**Analysis** (only for troubleshooting/comparison questions) → **Technical** (writes the cited answer, streamed token by token) →
-**Verification** (checks each statement against its cited passage, every number, and that cited passages come from the right
-product; can send the answer back for one rewrite). The UI shows this as a simple, plain-language timeline. Diagrams: [`docs/architecture.md`](docs/architecture.md).
 
-Notable behaviours: asking about an identifier that appears in no document (e.g. `M10`) is called out instead of silently answering with `M8`;
-questions answered from the wrong product's manual are rejected by the verifier; follow-ups ("and for M6?") inherit context only from questions that were actually answered.
-
-## Tests & checks
-```bash
-pytest -q                          # 47 backend tests
-cd web && npm run typecheck        # strict TypeScript
-cd web && npm test                 # 14 frontend unit/component tests
-cd web && npm run build            # production build
-scripts/e2e.sh                     # real headless-Chrome end-to-end run against the production build
-python -m app.evaluation.run_eval  # retrieval/answer evaluation -> docs/evaluation_report.md
+```mermaid
+flowchart LR
+    U[Question] --> S[Supervisor<br/>language · follow-ups · routing]
+    S -->|small talk| T0[Greeting]
+    S -->|no documents| G[General answer]
+    S --> R[RAG<br/>dense + BM25 → fusion → rerank]
+    R -->|not enough evidence| I[Honest 'not found']
+    R --> A[Analysis<br/>troubleshooting / comparison only]
+    R --> T[Technical<br/>cited answer, streamed]
+    A --> T
+    T --> V[Verification<br/>claims · numbers · right product]
+    V -->|one rewrite if needed| T
+    V --> OUT[Answer + sources + confidence]
 ```
 
-## What was verified (and what was not)
+**Indexing:** upload → text extraction (per page) → structure-aware chunking → embeddings → ChromaDB.
+
+**Answering:**
+1. The **Supervisor** detects the language, resolves follow-ups and expands everyday wording into the vocabulary documents use.
+2. The **RAG agent** retrieves with dense + BM25 search, fuses and reranks. Broad questions ("summarise", "what is the model") also receive representative passages from each document.
+3. The **Technical agent** writes a cited answer, streamed token by token.
+4. The **Verification agent** checks every statement and number against its cited passage and rejects answers built from the wrong product's document.
+
+Behaviours worth knowing: asking about an identifier that appears in no document (e.g. `M10`) is called out instead of silently answering with `M8`; follow-ups inherit context only from questions that were actually answered. More detail in [`docs/architecture.md`](docs/architecture.md).
+
+## Project structure
+
+```
+robomind-ai/
+├── app/                        # FastAPI backend
+│   ├── api/main.py             #   HTTP routes (/api/*), SSE streaming, auth, static UI
+│   ├── agents/                 #   LangGraph workflow
+│   │   ├── graph.py            #     graph wiring and routing
+│   │   ├── nodes.py            #     supervisor, rag, analysis, technical, verification, general
+│   │   └── state.py            #     shared agent state
+│   ├── ingestion/              #   loaders (PDF/DOCX/TXT) and chunking
+│   ├── rag/                    #   embeddings, ChromaDB store, hybrid retriever, reranker
+│   ├── evaluation/             #   metrics and evaluation runner
+│   ├── llm.py                  #   provider chain with failover, streaming
+│   ├── services.py             #   application service (documents, chats, activity, settings)
+│   └── config.py               #   settings from environment variables
+├── web/                        # React + TypeScript + Tailwind frontend
+│   ├── src/pages/              #   Dashboard, Documents, Assistant, Activity, Settings
+│   ├── src/components/         #   UI components and design primitives
+│   ├── src/lib/                #   API client, i18n (EN/FR), theme, queries
+│   └── e2e/                    #   real-browser end-to-end tests
+├── tests/                      # backend tests (pytest)
+├── data/
+│   ├── sample_docs/            #   demo documents (RA-200, NavBot, SM-40, JetArm datasheet)
+│   └── evaluation/eval_set.json#   evaluation questions with gold labels
+├── docs/                       # architecture, evaluation reports, screenshots
+├── scripts/e2e.sh              # one-command browser end-to-end run
+├── Dockerfile · docker-compose.yml
+├── requirements.txt · requirements-dev.txt
+└── .env.example                # configuration template (no secrets)
+```
+
+## API overview
+
+Interactive docs are served at `/api/docs` when the app runs.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/health` | Health check |
+| `POST /api/documents` · `GET /api/documents` · `DELETE /api/documents/{id}` | Upload, list, delete documents |
+| `POST /api/chat/stream` | Ask a question, streamed as Server-Sent Events |
+| `GET /api/conversations` | Conversation history |
+| `GET /api/activity` · `GET /api/stats` | Activity timeline and dashboard numbers |
+| `GET/PUT /api/settings` | User preferences |
+
+Maintenance endpoints: `/api/collections*`, `/api/graph`, `/api/evaluation/*`.
+
+## Testing
+
+```bash
+pytest -q                          # 60 backend tests
+cd web && npm run typecheck        # strict TypeScript
+cd web && npm test                 # 14 frontend tests
+cd web && npm run build            # production build
+scripts/e2e.sh                     # headless-Chrome end-to-end run (29 checks)
+python -m app.evaluation.run_eval  # retrieval and answer evaluation → docs/evaluation_report.md
+```
+
+## Deployment
+
+- **Docker on any VPS** (Hetzner, OVH, Oracle Cloud Always Free…): `docker compose up -d --build`, then put a reverse proxy such as Caddy in front for HTTPS.
+- **Platforms that run a Dockerfile** (Render, Railway, Fly.io): set the environment variables, and attach a **persistent disk at `/data`**, otherwise uploaded documents are lost on redeploy. Allow at least 1–2 GB of RAM when using the search models.
+- Always set `ACCESS_CODE` on a public deployment and never expose the data volume.
+
+## Project status and limitations
+
+Honest list of what has and has not been verified:
+
 | Area | Status |
 |---|---|
-| Upload → background indexing → Ready/Failed status, search, delete, citations, history, activity, settings, auth, error hygiene | ✅ backend tests + **real Chromium E2E (25 checks, desktop/tablet/mobile, light/dark, EN/FR, zero console errors)** |
-| Token streaming (SSE), Groq-protocol requests, citation chips after streaming | ✅ verified against a **local OpenAI-compatible stub** (`tests/fake_llm_server.py`) in tests and in the browser |
-| **Real Groq / Anthropic / OpenAI responses** | ⚠️ **never called** — the build sandbox has no access to those APIs. The request/stream code follows the documented OpenAI-compatible protocol, but answer *quality* with a real model is unmeasured. Run one real question before go-live. |
-| Sentence-Transformers embeddings & cross-encoder reranker | ⚠️ implemented, never executed (models not downloadable in the sandbox). All tests/evaluation use the offline hashing embedder + lexical reranker |
-| Docker image / compose | ⚠️ **not built** (no Docker in the sandbox). The Dockerfile's steps were exercised separately (`npm run build`, requirements dry-run); first build may need small fixes |
-| Evaluation | Tiny corpus (3 docs), heuristics tuned on the same questions → optimistic; read the caveats in [`docs/evaluation_report.md`](docs/evaluation_report.md) |
-| Scanned PDFs (no OCR), multi-user accounts, rate limiting, HTTPS termination | ❌ not included. Put the app behind a reverse proxy (TLS, rate limits) and set `ACCESS_CODE` |
+| Upload → indexing → search → citations → history → settings → error handling | ✅ Backend tests and real-browser end-to-end tests (desktop, tablet, mobile, light/dark, EN/FR) |
+| Streaming and provider failover | ✅ Verified against local stubs and simulated provider failures |
+| Real Gemini / OpenRouter / Mistral / Groq responses | ⚠️ Request code follows the documented OpenAI-compatible protocol; answer quality with real models should be checked on your own documents |
+| Sentence-Transformers embeddings and cross-encoder reranker | ⚠️ Implemented; automated tests and evaluation use the offline hashing embedder and lexical reranker |
+| Evaluation | Small corpus (4 documents, 22 questions) tuned alongside the code, so results are optimistic. See [`docs/evaluation_report.md`](docs/evaluation_report.md) |
+| Not included | OCR for scanned PDFs, per-user accounts, built-in rate limiting and TLS (use a reverse proxy) |
 
-## Project layout
-```
-app/            FastAPI app, services, agents (LangGraph), RAG (chunking, store, retrieval, rerank), LLM client, evaluation
-web/            React + TypeScript + Tailwind app (src/pages, src/components, src/lib), e2e/ browser tests
-tests/          backend tests, fake_llm_server.py (OpenAI-compatible stub, tests only)
-data/           sample_docs (fictional RA-200 / NavBot / SM-40 manuals + a French JetArm datasheet, generated by `web/e2e/make-sample-pdf.mjs`), evaluation set
-scripts/e2e.sh  one-command browser end-to-end run
-```
-API reference (interactive): `/api/docs` when running. The web app uses `/api/documents`, `/api/chat/stream`, `/api/conversations`,
-`/api/activity`, `/api/stats`, `/api/settings`; `/api/collections*`, `/api/graph`, `/api/evaluation/*` are maintenance endpoints.
+## Contributing and license
 
-## Upgrading from the Streamlit version
-The Streamlit UI was removed. API routes moved under `/api`. Existing data directories keep working: previously indexed documents appear in
-My Documents automatically. If you change the embedding model, re-upload documents (the app refuses to mix embedders).
+Issues and pull requests are welcome. Please run the test commands above before opening a PR.
+Add a `LICENSE` file of your choice (MIT is a common default) before publishing.
